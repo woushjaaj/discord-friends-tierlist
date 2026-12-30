@@ -103,7 +103,7 @@ export function buildDiscordAvatarUrl(userId: string, avatarHash?: string | null
 
 interface RawDiscordRelationship {
   id?: string;
-  type?: number;
+  type?: number | string;
   nickname?: string | null;
   user?: {
     id?: string;
@@ -118,6 +118,15 @@ interface RawDiscordUserJson {
   relationships?: RawDiscordRelationship[];
 }
 
+function isConfirmedFriendType(type: number | string | undefined): boolean {
+  if (type === 1 || type === '1') return true;
+  if (typeof type === 'string') {
+    const normalized = type.trim().toUpperCase();
+    return normalized === 'FRIEND';
+  }
+  return false;
+}
+
 interface RawWebFriend {
   id?: string;
   displayName?: string;
@@ -129,7 +138,7 @@ interface RawWebFriend {
 
 /**
  * Parses either:
- * 1) Discord Data Package `account/user.json` (object with `relationships` array, filtering type === 1)
+ * 1) Discord Data Package `account/user.json` (object with `relationships` array, filtering FRIEND / type 1)
  * 2) JSON array exported by the Discord Web DOM scraper
  */
 export function parseDiscordFriendsJson(rawText: string): FriendItem[] {
@@ -151,8 +160,8 @@ export function parseDiscordFriendsJson(rawText: string): FriendItem[] {
     if (Array.isArray(obj.relationships)) {
       const friends: FriendItem[] = [];
       for (const rel of obj.relationships) {
-        // type === 1 means confirmed Friend (2 = Blocked, 3 = Incoming, 4 = Outgoing)
-        if (rel.type !== 1) continue;
+        // Newer Discord Data Packages use "FRIEND", older ones use 1
+        if (!isConfirmedFriendType(rel.type)) continue;
         const user = rel.user;
         const id = String(user?.id || rel.id || '').trim();
         if (!id) continue;
@@ -171,6 +180,11 @@ export function parseDiscordFriendsJson(rawText: string): FriendItem[] {
           avatarUrl: buildDiscordAvatarUrl(id, user?.avatar),
           source: 'data-package',
         });
+      }
+      if (friends.length === 0) {
+        throw new Error(
+          'Aucun ami confirmé ("FRIEND" / type 1) trouvé dans le champ "relationships" de ce fichier.',
+        );
       }
       return deduplicateFriends(friends);
     }

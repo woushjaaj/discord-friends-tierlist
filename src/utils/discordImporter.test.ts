@@ -81,6 +81,45 @@ describe('parseDiscordFriendsJson', () => {
     expect(friends[1].displayName).toBe('Milo');
   });
 
+  it('parses newer Discord Data Package user.json with string type "FRIEND"', () => {
+    const raw = JSON.stringify({
+      relationships: [
+        {
+          id: '542427568733945866',
+          type: 'FRIEND',
+          nickname: null,
+          user_ignored: false,
+          user: {
+            id: '542427568733945866',
+            username: 'goat_user',
+            global_name: 'TheGoat',
+            avatar: '1c8121b9513b60e64f06d6b7325ae56f',
+            discriminator: '0',
+          },
+        },
+        {
+          id: '999999999999999999',
+          type: 'BLOCKED',
+          user: {
+            id: '999999999999999999',
+            username: 'blocked_person',
+          },
+        },
+      ],
+    });
+
+    const friends = parseDiscordFriendsJson(raw);
+    expect(friends).toHaveLength(1);
+    expect(friends[0]).toMatchObject({
+      id: '542427568733945866',
+      displayName: 'TheGoat',
+      username: 'goat_user',
+      avatarUrl:
+        'https://cdn.discordapp.com/avatars/542427568733945866/1c8121b9513b60e64f06d6b7325ae56f.png?size=256',
+      source: 'data-package',
+    });
+  });
+
   it('throws a clear error on invalid JSON', () => {
     expect(() => parseDiscordFriendsJson('{broken')).toThrow(/JSON invalide/);
   });
