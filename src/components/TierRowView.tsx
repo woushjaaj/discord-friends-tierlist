@@ -50,21 +50,38 @@ export function TierRowView({
     .map((id) => items[id])
     .filter((f): f is FriendItem => Boolean(f));
 
+  const labelSizeClass =
+    tier.label.length > 24
+      ? 'text-xs leading-snug'
+      : tier.label.length > 10
+        ? 'text-sm leading-snug sm:text-base'
+        : 'text-lg leading-tight sm:text-xl';
+
   return (
     <>
       <div className="flex min-h-[100px] border-b border-[#1e1f22] bg-[#2b2d31] last:border-b-0">
         {/* Colored Tier Label */}
         <div
           style={{ backgroundColor: tier.color }}
-          className="flex w-24 shrink-0 flex-col items-center justify-center border-r border-[#1e1f22] p-2 text-center sm:w-28"
+          className="flex w-24 shrink-0 flex-col items-center justify-center border-r border-[#1e1f22] p-2 text-center sm:w-32"
         >
-          <textarea
-            value={tier.label}
-            onChange={(e) => onUpdateTier(tier.id, { label: e.target.value })}
-            rows={1}
-            aria-label={`Nom du tier ${tier.label}`}
-            className="w-full resize-none bg-transparent text-center text-lg font-extrabold leading-tight text-[#111214] outline-none placeholder:text-black/40 focus:rounded focus:bg-black/10 sm:text-xl"
-          />
+          <div className="grid w-full">
+            <div
+              aria-hidden="true"
+              className={`invisible col-start-1 row-start-1 whitespace-pre-wrap break-words px-0.5 py-0.5 text-center font-extrabold ${labelSizeClass}`}
+            >
+              {tier.label || ' '}
+              {tier.label.endsWith('\n') ? ' ' : '\u200b'}
+            </div>
+            <textarea
+              value={tier.label}
+              onChange={(e) => onUpdateTier(tier.id, { label: e.target.value })}
+              rows={1}
+              spellCheck={false}
+              aria-label={`Nom du tier ${tier.label}`}
+              className={`col-start-1 row-start-1 h-full w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent px-0.5 py-0.5 text-center font-extrabold text-[#111214] outline-none placeholder:text-black/40 focus:rounded focus:bg-black/10 ${labelSizeClass}`}
+            />
+          </div>
         </div>
 
         {/* Droppable Items Area */}

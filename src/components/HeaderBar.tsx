@@ -1,5 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   CopyPlus,
   Download,
   Eye,
@@ -8,6 +10,7 @@ import {
   FileUp,
   FolderPlus,
   RotateCcw,
+  SlidersHorizontal,
   Trash2,
   UserPlus,
 } from 'lucide-react';
@@ -59,107 +62,168 @@ export function HeaderBar({
   onResetPlacements,
 }: HeaderBarProps) {
   const jsonInputRef = useRef<HTMLInputElement>(null);
+  const [collapsed, setCollapsed] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false,
+  );
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#3f4147] bg-[#1e1f22]/95 backdrop-blur">
-      <div className="mx-auto max-w-7xl px-4 py-3">
-        {/* Top Row: Brand, List selector & Primary Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5865f2] font-black text-white shadow-md">
-                TL
-              </div>
-              <div>
-                <h1 className="text-sm font-extrabold tracking-tight text-white sm:text-base">
-                  Discord Tierlist Maker
-                </h1>
-                <p className="text-[11px] text-[#949ba4]">100 % local • Privé</p>
-              </div>
+      {collapsed ? (
+        /* Compact retracted bar (ideal for mobile) */
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#5865f2] text-xs font-black text-white">
+              TL
             </div>
-
-            <div className="hidden h-6 w-px bg-[#3f4147] sm:block" />
-
-            {/* Multi-tierlist selector */}
-            <div className="flex items-center gap-1.5">
-              <select
-                value={activeList.id}
-                onChange={(e) => onSelectList(e.target.value)}
-                aria-label="Choisir une tierlist"
-                className="max-w-[240px] rounded-lg border border-[#3f4147] bg-[#2b2d31] px-2.5 py-1.5 text-xs font-semibold text-[#f2f3f5] outline-none focus:border-[#5865f2]"
-              >
-                {lists.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.title || 'Sans titre'}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={onCreateList}
-                title="Nouvelle tierlist"
-                aria-label="Nouvelle tierlist"
-                className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
-              >
-                <FolderPlus className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onDuplicateList}
-                title="Dupliquer cette tierlist"
-                aria-label="Dupliquer cette tierlist"
-                className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
-              >
-                <CopyPlus className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onDeleteList}
-                title="Supprimer cette tierlist"
-                aria-label="Supprimer cette tierlist"
-                className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#ed4245]/20 hover:text-[#ff7c7e]"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+            <span className="truncate text-xs font-bold text-[#f2f3f5] sm:text-sm">
+              {activeList.title || 'Discord Tierlist Maker'}
+            </span>
           </div>
 
-          {/* Primary Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#5865f2] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#4752c4] sm:text-sm"
+              title="Importer des amis"
+              aria-label="Importer des amis"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#5865f2] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4752c4]"
             >
-              <UserPlus className="h-4 w-4" />
-              Importer des amis
+              <UserPlus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Importer</span>
             </button>
-
             <button
               type="button"
               onClick={onExportPng}
               disabled={isExporting}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#248046] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#1a6334] disabled:opacity-50 sm:text-sm"
+              title="Exporter PNG"
+              aria-label="Exporter PNG"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#248046] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1a6334] disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
-              {isExporting ? 'Export...' : 'Exporter PNG'}
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">PNG</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-expanded={false}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#3f4147] bg-[#2b2d31] px-2.5 py-1.5 text-xs font-semibold text-[#f2f3f5] transition hover:bg-[#35373c]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#b5bac1]" />
+              <span>Menus</span>
+              <ChevronDown className="h-3.5 w-3.5 text-[#b5bac1]" />
             </button>
           </div>
         </div>
+      ) : (
+        <div className="mx-auto max-w-7xl px-4 py-3">
+          {/* Top Row: Brand, List selector & Primary Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5865f2] font-black text-white shadow-md">
+                  TL
+                </div>
+                <div>
+                  <h1 className="text-sm font-extrabold tracking-tight text-white sm:text-base">
+                    Discord Tierlist Maker
+                  </h1>
+                  <p className="text-[11px] text-[#949ba4]">100 % local • Privé</p>
+                </div>
+              </div>
 
-        {/* Second Row: Title input & View / JSON Controls */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#2b2d31] pt-2.5">
-          <input
-            type="text"
-            value={activeList.title}
-            onChange={(e) => onRenameList(e.target.value)}
-            placeholder="Titre de la tierlist..."
-            aria-label="Titre de la tierlist"
-            className="min-w-[200px] flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-base font-bold text-white outline-none transition hover:border-[#3f4147] focus:border-[#5865f2] focus:bg-[#2b2d31]"
-          />
+              <div className="hidden h-6 w-px bg-[#3f4147] sm:block" />
 
-          <div className="flex flex-wrap items-center gap-1.5">
+              {/* Multi-tierlist selector */}
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={activeList.id}
+                  onChange={(e) => onSelectList(e.target.value)}
+                  aria-label="Choisir une tierlist"
+                  className="max-w-[240px] rounded-lg border border-[#3f4147] bg-[#2b2d31] px-2.5 py-1.5 text-xs font-semibold text-[#f2f3f5] outline-none focus:border-[#5865f2]"
+                >
+                  {lists.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.title || 'Sans titre'}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={onCreateList}
+                  title="Nouvelle tierlist"
+                  aria-label="Nouvelle tierlist"
+                  className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
+                >
+                  <FolderPlus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onDuplicateList}
+                  title="Dupliquer cette tierlist"
+                  aria-label="Dupliquer cette tierlist"
+                  className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
+                >
+                  <CopyPlus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onDeleteList}
+                  title="Supprimer cette tierlist"
+                  aria-label="Supprimer cette tierlist"
+                  className="rounded-lg bg-[#2b2d31] p-1.5 text-[#b5bac1] transition hover:bg-[#ed4245]/20 hover:text-[#ff7c7e]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Primary Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenImport}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#5865f2] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#4752c4] sm:text-sm"
+              >
+                <UserPlus className="h-4 w-4" />
+                Importer des amis
+              </button>
+
+              <button
+                type="button"
+                onClick={onExportPng}
+                disabled={isExporting}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#248046] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#1a6334] disabled:opacity-50 sm:text-sm"
+              >
+                <Download className="h-4 w-4" />
+                {isExporting ? 'Export...' : 'Exporter PNG'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-expanded={true}
+                title="Réduire la barre de menus"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#3f4147] bg-[#2b2d31] px-2.5 py-2 text-xs font-semibold text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
+              >
+                <ChevronUp className="h-4 w-4" />
+                <span>Réduire</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Second Row: Title input & View / JSON Controls */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#2b2d31] pt-2.5">
+            <input
+              type="text"
+              value={activeList.title}
+              onChange={(e) => onRenameList(e.target.value)}
+              placeholder="Titre de la tierlist..."
+              aria-label="Titre de la tierlist"
+              className="min-w-[200px] flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 text-base font-bold text-white outline-none transition hover:border-[#3f4147] focus:border-[#5865f2] focus:bg-[#2b2d31]"
+            />
+
+            <div className="flex flex-wrap items-center gap-1.5">
             {/* Label visibility toggle */}
             <button
               type="button"
@@ -236,6 +300,7 @@ export function HeaderBar({
           </div>
         </div>
       </div>
+      )}
     </header>
   );
 }
