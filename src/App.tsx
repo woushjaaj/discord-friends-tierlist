@@ -20,7 +20,7 @@ import { FriendPool } from './components/FriendPool';
 import { FriendCard } from './components/FriendCard';
 import { ImportModal } from './components/ImportModal';
 import { DEMO_FRIENDS } from './utils/demoFriends';
-import { exportBoardToPng } from './utils/exportPng';
+import { exportTierListToPng } from './utils/exportPng';
 
 export default function App() {
   const {
@@ -121,13 +121,16 @@ export default function App() {
   };
 
   const handleExportPng = async () => {
-    if (!boardRef.current) return;
     setIsExporting(true);
     try {
-      await exportBoardToPng(boardRef.current, activeList.title);
+      await exportTierListToPng(activeList, state.labelMode, state.cardSize);
       showToast('Image PNG téléchargée ! Prête à être partagée sur Discord.');
-    } catch {
-      showToast("Erreur lors de l'export PNG. Réessaie ou vérifie les avatars externes.");
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? `Erreur lors de l'export PNG : ${err.message}`
+          : "Erreur lors de l'export PNG.",
+      );
     } finally {
       setIsExporting(false);
     }
